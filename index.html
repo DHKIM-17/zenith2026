@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenith 2026 | 야구 팀 타율 기록실</title>
+    <meta name="description" content="Zenith 2026 야구팀의 타율, 출루율, 장타율, OPS 기록 대시보드입니다.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="logo">
+            <span class="logo-accent">ZENITH</span> 2026 
+        </div>
+        <nav>
+            <ul>
+                <li><button id="add-record-btn" class="btn primary-btn">기록 추가</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="dashboard">
+        <section class="overview">
+            <div class="stat-card list-card">
+                <h3>타율 순위</h3>
+                <ul class="top-list" id="top-avg-list">
+                    <!-- Javascript will insert top 3 here -->
+                </ul>
+            </div>
+            <div class="stat-card list-card">
+                <h3>최다 안타</h3>
+                <ul class="top-list" id="top-h-list">
+                    <!-- Javascript will insert top 3 here -->
+                </ul>
+            </div>
+            <div class="stat-card list-card">
+                <h3>최다 홈런</h3>
+                <ul class="top-list" id="top-hr-list">
+                    <!-- Javascript will insert top 3 here -->
+                </ul>
+            </div>
+            <div class="stat-card list-card">
+                <h3>최고 OPS</h3>
+                <ul class="top-list" id="top-ops-list">
+                    <!-- Javascript will insert top 3 here -->
+                </ul>
+            </div>
+            <div class="stat-card list-card">
+                <h3>최고 타점</h3>
+                <ul class="top-list" id="top-rbi-list">
+                    <!-- Javascript will insert top 3 here -->
+                </ul>
+            </div>
+        </section>
+
+        <section class="roster-board">
+            <div class="board-header">
+                <h2>선수 기록실</h2>
+                <div class="controls">
+                    <input type="text" id="search-input" placeholder="선수명 검색...">
+                </div>
+            </div>
+            <div class="table-container">
+                <table id="stats-table">
+                    <thead>
+                        <tr>
+                            <th data-sort="name">선수명</th>
+                            <th data-sort="avg" class="highlight-col">AVG<br><small>(통산 타율)</small></th>
+                            <th data-sort="obp">OBP<br><small>(출루율)</small></th>
+                            <th data-sort="slg">SLG<br><small>(장타율)</small></th>
+                            <th data-sort="ops" class="highlight-col">OPS<br><small>(OPS)</small></th>
+                            <th data-sort="g">G<br><small>(경기수)</small></th>
+                            <th data-sort="pa">PA<br><small>(타석)</small></th>
+                            <th data-sort="ab">AB<br><small>(타수)</small></th>
+                            <th data-sort="h">H<br><small>(안타)</small></th>
+                            <th data-sort="db">2B<br><small>(2루타)</small></th>
+                            <th data-sort="tr">3B<br><small>(3루타)</small></th>
+                            <th data-sort="hr">HR<br><small>(홈런)</small></th>
+                            <th data-sort="bb">4Ball<br><small>(사사구)</small></th>
+                            <th data-sort="e">E<br><small>(실책)</small></th>
+                            <th data-sort="rbi">타점</th>
+                            <th data-sort="sb">도루</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Data rows will be inserted here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for Adding/Editing Records -->
+    <div id="record-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">새 기록 추가</h2>
+                <span class="close-btn">&times;</span>
+            </div>
+            <form id="record-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="player-name">선수명</label>
+                        <input type="text" id="player-name" list="player-list" required>
+                        <datalist id="player-list">
+                            <!-- Javascript will populate this with existing players -->
+                        </datalist>
+                    </div>
+                    <div class="form-group">
+                        <label for="stat-g">경기 (G)</label>
+                        <input type="number" id="stat-g" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stat-pa">타석 (PA)</label>
+                        <input type="number" id="stat-pa" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stat-ab">타수 (AB)</label>
+                        <input type="number" id="stat-ab" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stat-h">안타 (H)</label>
+                        <input type="number" id="stat-h" min="0" value="0" required>
+                        <small>2루/3루/홈런을 모두 포함한 총 안타 수 입니다.</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="stat-db">2루타 (2B)</label>
+                        <input type="number" id="stat-db" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stat-tr">3루타 (3B)</label>
+                        <input type="number" id="stat-tr" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stat-hr">홈런 (HR)</label>
+                        <input type="number" id="stat-hr" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stat-bb">볼넷 (4Ball/사사구)</label>
+                        <input type="number" id="stat-bb" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stat-rbi">타점</label>
+                        <input type="number" id="stat-rbi" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stat-sb">도루</label>
+                        <input type="number" id="stat-sb" min="0" value="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stat-e">에러 (E)</label>
+                        <input type="number" id="stat-e" min="0" value="0" required>
+                    </div>
+                </div>
+                <div class="calculator-preview">
+                    <h4>예상 스탯 (자동 계산)</h4>
+                    <div class="preview-stats">
+                        <span>AVG: <strong id="preview-avg">.000</strong></span>
+                        <span>OBP: <strong id="preview-obp">.000</strong></span>
+                        <span>SLG: <strong id="preview-slg">.000</strong></span>
+                        <span>OPS: <strong id="preview-ops">0.000</strong></span>
+                    </div>
+                    <small>* 주의: 타격 관련 수식(타율/출루율 등)은 0타석/0타수일 때 계산되지 않습니다.</small>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn secondary-btn" id="cancel-btn">취소</button>
+                    <button type="submit" class="btn primary-btn submit-pulse">저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Global Loading Spinner for Network Requests -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <div class="loading-text">구글 시트와 동기화 중입니다...</div>
+    </div>
+
+
+    <script src="script.js"></script>
+</body>
+</html>
