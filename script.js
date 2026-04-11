@@ -177,10 +177,14 @@ function renderTopList(elementId, playersArray, metricName, formatFn, unit = '')
 function updateTopCards() {
   if (players.length === 0) return;
 
-  const validPlayers = players.map(calcStats);
+  const allPlayers = players.map(calcStats);
+  const maxGames = Math.max(...allPlayers.map(p => parseInt(p.g) || 0));
+  const minRequiredGames = maxGames / 2;
+
+  // 가장 많이 경기를 뛴 사람의 절반 이상을 뛴 선수만 대상
+  const validPlayers = allPlayers.filter(p => (parseInt(p.g) || 0) >= minRequiredGames);
   
-  // Top AVG (Require at least some At Bats to be ranked realistically, but for this amateur team we just rank by AVG descending)
-  // To avoid 1타수 1안타 1.000 that skews it, maybe just sort.
+  // Top AVG
   let avgSorted = [...validPlayers].sort((a,b) => b.avg - a.avg);
   renderTopList('top-avg-list', avgSorted, 'avg', (val) => formatRate(val));
 
@@ -189,7 +193,7 @@ function updateTopCards() {
   renderTopList('top-h-list', hSorted, 'h', null, '개');
 
   // Top HR
-  let hrSorted = [...validPlayers].sort((a,b) => b.hr - a.hr);
+  let hrSorted = [...validPlayers].filter(p => (parseInt(p.hr) || 0) > 0).sort((a,b) => b.hr - a.hr);
   renderTopList('top-hr-list', hrSorted, 'hr', null, '개');
 
   // Top OPS
@@ -198,7 +202,7 @@ function updateTopCards() {
 
   // Top RBI (타점)
   let rbiSorted = [...validPlayers].sort((a,b) => (parseInt(b.rbi)||0) - (parseInt(a.rbi)||0));
-  renderTopList('top-rbi-list', rbiSorted, 'rbi', null, '점');
+  renderTopList('top-rbi-list', rbiSorted, 'rbi', null, '타점');
 }
 
 // Render Table
@@ -211,6 +215,12 @@ function renderTable(searchTerm = '') {
 
   // Sort logic
   displayPlayers.sort((a, b) => {
+    const isZeroGa = parseInt(a.g) === 0;
+    const isZeroGb = parseInt(b.g) === 0;
+
+    if (isZeroGa && !isZeroGb) return 1;
+    if (!isZeroGa && isZeroGb) return -1;
+
     let valA = a[currentSort.column];
     let valB = b[currentSort.column];
     
@@ -226,13 +236,16 @@ function renderTable(searchTerm = '') {
   });
 
   displayPlayers.forEach(p => {
+    const isZeroG = parseInt(p.g) === 0;
+    const colorStyle = isZeroG ? 'style="color: var(--accent-blue);"' : '';
+
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td>${p.name}</td>
-      <td class="highlight-col">${formatRate(p.avg)}</td>
+      <td class="highlight-col" ${colorStyle}>${formatRate(p.avg)}</td>
       <td>${formatRate(p.obp)}</td>
       <td>${formatRate(p.slg)}</td>
-      <td class="highlight-col">${formatRate(p.ops, true)}</td>
+      <td class="highlight-col" ${colorStyle}>${formatRate(p.ops, true)}</td>
       <td>${p.g}</td>
       <td>${p.pa}</td>
       <td>${p.ab}</td>

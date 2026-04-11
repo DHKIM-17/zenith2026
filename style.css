@@ -143,6 +143,40 @@ nav ul li a:hover, nav ul li a.active {
   }
 }
 
+@media (max-width: 768px) {
+  .overview {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .overview::-webkit-scrollbar {
+    display: none;
+  }
+  .overview .stat-card {
+    flex: 0 0 240px;
+    scroll-snap-align: start;
+  }
+  .list-card {
+    padding: 1rem 0.8rem;
+  }
+  .list-card h3 {
+    font-size: 1rem;
+    margin-bottom: 0.6rem;
+  }
+  .top-list {
+    gap: 0.4rem;
+  }
+  .top-list li {
+    padding: 0.3rem 0.5rem;
+    font-size: 0.9rem;
+  }
+}
+
 .stat-card {
   background: var(--bg-card);
   backdrop-filter: blur(10px);
